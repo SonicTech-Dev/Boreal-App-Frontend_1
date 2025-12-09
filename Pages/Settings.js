@@ -22,7 +22,7 @@ export default function SettingsPage({ route, navigation }) {
   const [saving, setSaving] = useState(false);
 
   // Static backend host
-  const HOST_IP = 'boreal-2.soniciot.com';
+  const HOST_IP = 'boreal.soniciot.com';
   const BASE = `https://${HOST_IP}`;
 
   useEffect(() => {

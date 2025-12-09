@@ -149,7 +149,7 @@ const IndicatorApp = ({ route, navigation }) => {
   // SOCKET: same as before, populate tableData (PPM rows) and update indicator.
   useEffect(() => {
     if (!serialNumber) return undefined;
-    const host = 'boreal-2.soniciot.com';
+    const host = 'boreal.soniciot.com';
     const socketUrl = `https://${host}`;
     const socket = io(socketUrl, {
       reconnection: true,
@@ -338,7 +338,7 @@ const IndicatorApp = ({ route, navigation }) => {
     // initial ping fetch
     (async () => {
       try {
-        const res = await fetch(`https://boreal-2.soniciot.com/api/ping/${serialNumber}`);
+        const res = await fetch(`https://boreal.soniciot.com/api/ping/${serialNumber}`);
         if (res.ok) {
           const body = await res.json();
           const online = body && (body.status === 'online' || body.online === true || body.isOnline === true);
@@ -350,7 +350,7 @@ const IndicatorApp = ({ route, navigation }) => {
     // threshold fetch
     (async () => {
       try {
-        const response = await fetch(`https://boreal-2.soniciot.com/api/thresholds/${serialNumber}`);
+        const response = await fetch(`https://boreal.soniciot.com/api/thresholds/${serialNumber}`);
         if (response.ok) {
           const data = await response.json();
           const losRaw = (data && typeof data === 'object') ? (data.los_ppm ?? data.losPpm ?? data.los_ppm_value ?? null) : null;
