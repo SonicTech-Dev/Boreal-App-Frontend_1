@@ -47,6 +47,9 @@ const IndicatorApp = ({ route, navigation }) => {
   // Track whether this screen is focused (visible) so we only read/process messages while mounted/visible
   const isFocusedRef = useRef(false);
 
+  // REF to hold latest connection state for socket handlers (added so we can gate mqtt processing until online)
+  const connectionRef = useRef(connectionState);
+
   // Client-side running clock (real local time)
   const [currentTime, setCurrentTime] = useState(formatTime(new Date()));
 
@@ -112,6 +115,11 @@ const IndicatorApp = ({ route, navigation }) => {
   useEffect(() => {
     losReadingRef.current = losReading;
   }, [losReading]);
+
+  // Keep connectionRef in sync with connectionState
+  useEffect(() => {
+    connectionRef.current = connectionState;
+  }, [connectionState]);
 
   // Track screen focus state
   useEffect(() => {
@@ -227,6 +235,14 @@ const IndicatorApp = ({ route, navigation }) => {
     // ---- MQTT message handling (parent) ----
     socket.on('mqtt_message', (msg) => {
       if (!isFocusedRef.current) return;
+
+      // Gate processing: only process/render incoming readings when device is known ONLINE.
+      const isOnline = connectionRef.current && connectionRef.current.color === '#16b800';
+      if (!isOnline) {
+        // device not yet reported online — ignore readings to avoid showing values before status updates
+        return;
+      }
+
       console.log('MQTT msg topic:', msg.topic || msg._topic);
       console.log('MQTT keys:', Object.keys(msg || {}));
       console.log('Possible serial fields:', msg.serial_number, msg.serialNumber, msg.serial, msg.payload && (msg.payload.serial_number || msg.payload.serial));
